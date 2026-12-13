@@ -5,17 +5,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#101426">
-  <title>Mind Master</title>
-  <meta name="description" content="Play Mind Master, a free number merging puzzle game with 20 brain-training levels, created by Shakti Uttam Singh.">
+  <title>Mind Master – Brain Puzzle Game by Bharatvarse Technologies</title>
+  <meta name="description" content="Play Mind Master, a free number puzzle game developed by Bharatvarse Technologies. Merge matching numbers and challenge yourself across 20 levels.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://uttamsinghrajput467-create.github.io/MindMaster-Game/">
-  <meta property="og:title" content="Mind Master Game | Number Puzzle">
-  <meta property="og:description" content="Merge numbers and challenge your mind across 20 levels.">
+  <meta property="og:title" content="Mind Master – Brain Puzzle Game by Bharatvarse Technologies">
+  <meta property="og:description" content="Play Mind Master, a free number puzzle game developed by Bharatvarse Technologies. Merge matching numbers and challenge yourself across 20 levels.">
   <meta property="og:url" content="https://uttamsinghrajput467-create.github.io/MindMaster-Game/">
   <meta property="og:type" content="website">
   <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"VideoGame","name":"Mind Master","url":"https://uttamsinghrajput467-create.github.io/MindMaster-Game/","genre":"Puzzle","gamePlatform":"Web browser","isAccessibleForFree":true,"creator":{"@type":"Organization","name":"Bharatvarse Technologies"},"author":{"@type":"Person","name":"Shakti Uttam Singh"}}
+  </script>
+  <style>
+    .creator-credit {line-height:1.65}
+    .mm-intro {display:none}
+    @media (prefers-reduced-motion:no-preference){
+      .mm-intro {position:fixed;inset:0;z-index:9999;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at top,#27316a,#0b1020 75%);animation:mmExit .3s .85s forwards;pointer-events:none}
+      .mm-intro strong {font-size:clamp(32px,9vw,52px);letter-spacing:-.04em}
+      .mm-intro span {color:#adb0ff}
+      .mm-intro small {margin-top:14px;color:#c9cde0}
+      @keyframes mmExit {to{opacity:0;visibility:hidden}}
+    }
+  </style>
 </head>
 <body>
+  <div class="mm-intro" aria-hidden="true"><strong>Mind <span>Master</span></strong>Think. Merge. Master.<small>A Product of Bharatvarse Technologies</small></div>
   <main class="app">
     <header class="header">
       <div class="brand">
@@ -42,7 +57,7 @@
         <div class="hero-copy">
           <span class="pill">NUMBER PUZZLE</span>
           <h2>Train your<br> <span>brain.</span></h2>
-          <p>Merge smart. Think ahead.<br>Reach the ultimate number.</p>
+          <p>Think. Merge. Master.<br>Match equal numbers to win.</p>
         </div>
         <div class="hero-art" aria-hidden="true">
           <div class="floating-tile t1">2</div>
@@ -74,7 +89,7 @@
 
       <div id="levelGrid" class="level-grid"></div>
     <div class="creator-credit">
-  Created with ❤️ by&nbsp;<span>Shakti Uttam Singh</span>
+  A Product of <span>Bharatvarse Technologies</span><br>Created by Shakti Uttam Singh<br>© 2026 Bharatvarse Technologies. All Rights Reserved.
 </div>
     </section>
 
@@ -122,7 +137,7 @@
       <div id="board" class="board" aria-label="Number puzzle board"></div>
 
 <div class="creator-credit">
-  Created with ❤️  by <span>Shakti Uttam Singh</span>
+  A Product of <span>Bharatvarse Technologies</span><br>Created by Shakti Uttam Singh<br>© 2026 Bharatvarse Technologies. All Rights Reserved.
 </div>
     </section>
   </main>
