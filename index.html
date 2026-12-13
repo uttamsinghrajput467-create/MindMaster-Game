@@ -19,19 +19,26 @@
   </script>
   <style>
     .creator-credit {line-height:1.65}
-    .mm-intro {display:none}
+    .mm-intro {position:fixed;inset:0;z-index:9999;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at top,#27316a,#0b1020 75%);padding:16px}
+    .mm-intro strong {font-size:clamp(32px,9vw,52px);letter-spacing:-.04em;margin-bottom:6px}
+    .mm-intro span {color:#adb0ff}
+    .mm-intro small {margin-top:14px;color:#c9cde0}
+    body:has(.mm-intro){overflow:hidden}
     @media (prefers-reduced-motion:no-preference){
-      .mm-intro {position:fixed;inset:0;z-index:9999;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at top,#27316a,#0b1020 75%);animation:mmExit .3s .85s forwards;pointer-events:none}
-      .mm-intro strong {font-size:clamp(32px,9vw,52px);letter-spacing:-.04em}
-      .mm-intro span {color:#adb0ff}
-      .mm-intro small {margin-top:14px;color:#c9cde0}
-      @keyframes mmExit {to{opacity:0;visibility:hidden}}
+      .mm-intro {animation:mmExit .3s 3.2s forwards}
+      @keyframes mmExit {to{opacity:0}}
     }
   </style>
 </head>
 <body>
-  <div class="mm-intro" aria-hidden="true"><strong>Mind <span>Master</span></strong>Think. Merge. Master.<small>A Product of Bharatvarse Technologies</small></div>
-  <main class="app">
+  <div class="mm-intro"><strong>Mind <span>Master</span></strong>Think. Merge. Master.<small>A Product of Bharatvarse Technologies</small></div>
+  <main class="app" inert>
+    <script>
+      setTimeout(() => {
+        document.querySelector('.mm-intro').remove();
+        document.querySelector('main.app').removeAttribute('inert');
+      }, 3500);
+    </script>
     <header class="header">
       <div class="brand">
         <div class="brand-icon">✦</div>
@@ -171,3 +178,4 @@
   <script src="script.js"></script>
 </body>
 </html>
+
