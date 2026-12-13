@@ -294,34 +294,12 @@ function hasAvailableMerge() {
   return Object.values(counts).some(count => count >= 2);
 }
 
-// Generate a safe number for the next block
+// Cumulative weights: 25%, 25%, 20%, 14%, 10%, 5%, 1%.
+const SPAWN_LIMITS = [25, 50, 70, 84, 94, 99, 100];
 
 function getSafeSpawnNumber() {
-  const counts = {};
-
-  cells.forEach(value => {
-    if (value > 0) {
-      counts[value] = (counts[value] || 0) + 1;
-    }
-  });
-
-  const availableNumbers = Object.keys(counts).map(Number);
-
-  if (availableNumbers.length === 0) {
-    return 2;
-  }
-
-  // Prefer numbers which already have matching pairs
-
-  const matchingNumbers = availableNumbers.filter(
-    number => counts[number] >= 2
-  );
-
-  const pool = matchingNumbers.length > 0
-    ? matchingNumbers
-    : availableNumbers;
-
-  return pool[Math.floor(Math.random() * pool.length)];
+  const roll = Math.random() * 100;
+  return 2 ** (1 + SPAWN_LIMITS.findIndex(limit => roll < limit));
 }
 
 // ==========================================
@@ -565,53 +543,15 @@ function spawnBlock() {
     return false;
   }
 
-  let spawnNumber = nextNumber;
-
-  // If there is no matching pair,
-  // choose a number already present on the board.
-
-  if (!hasAvailableMerge()) {
-    if (!cells.includes(spawnNumber)) {
-      spawnNumber = getSafeSpawnNumber();
-    }
-  }
-
-  // If the preview is invalid, recover safely.
-
-  if (!Number.isFinite(spawnNumber) || spawnNumber <= 0) {
-    spawnNumber = getSafeSpawnNumber();
-  }
-
-  // Random position
-
-  const randomIndex = Math.floor(
-    Math.random() * emptyCells.length
-  );
-
-  cells[emptyCells[randomIndex]] = spawnNumber;
-
-  // Prepare next preview
-
-  nextNumber = getSafeSpawnNumber();
-
-  // SAFETY CHECK:
-  // There must always be at least one matching pair.
-
-  if (!hasAvailableMerge()) {
-    const recoveryCells = cells
-      .map((value, index) => ({ value, index }))
-      .filter(item => item.value > 0);
-
-    if (recoveryCells.length >= 1) {
-      const recoveryNumber = recoveryCells[0].value;
-
-      const recoveryEmpty = cells.findIndex(value => value === 0);
-
-      if (recoveryEmpty !== -1) {
-        cells[recoveryEmpty] = recoveryNumber;
-      }
-    }
-  }
+  // Always place the preview first. If the last pair was consumed,
+  // keep drawing from the same distribution until a pair exists.
+  // Before a win there are at most 22 distinct powers of two in 25 slots.
+  do {
+    const pick = Math.floor(Math.random() * emptyCells.length);
+    const [index] = emptyCells.splice(pick, 1);
+    cells[index] = nextNumber;
+    nextNumber = getSafeSpawnNumber();
+  } while (emptyCells.length && !hasAvailableMerge());
 
   return true;
 }
