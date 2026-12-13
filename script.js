@@ -4,28 +4,45 @@
 // ==========================================
 
 const SIZE = 5;
-const TOTAL_LEVELS = 20;
+const TOTAL_LEVELS = 50;
 
 const $ = id => document.getElementById(id);
 
 const TARGETS = Array.from(
   { length: TOTAL_LEVELS },
-  (_, i) => 16 * 2 ** i
+  (_, i) => 16 * 2 ** (i % 10)
 );
 
 let cells = [];
 let level = 1;
+let hits = 0;
+const roundFor = n => Math.ceil(n / 10);
+
 let score = 0;
 let selected = null;
 let nextNumber = 2;
 
-let best = Number(localStorage.getItem("mmBest") || 0);
+const memory = new Map();
+let temporary = false;
+const prefs = {
+  getItem(key) {
+    if (memory.has(key)) return memory.get(key);
+    try { return window.localStorage.getItem(key); }
+    catch { temporary = true; return null; }
+  },
+  setItem(key,value) {
+    memory.set(key,value);
+    try { window.localStorage.setItem(key,value); }
+    catch { temporary = true; }
+  }
+};
+let best = Number(prefs.getItem("mmBest") || 0);
 
 let unlocked = Math.max(
   1,
   Math.min(
     TOTAL_LEVELS,
-    Number(localStorage.getItem("mmUnlocked") || 1)
+    Number(prefs.getItem("mmUnlocked") || 1)
   )
 );
 
@@ -33,7 +50,7 @@ let completed = [];
 
 try {
   const savedCompleted = JSON.parse(
-    localStorage.getItem("mmCompleted") || "[]"
+    prefs.getItem("mmCompleted") || "[]"
   );
 
   completed = Array.isArray(savedCompleted)
@@ -45,7 +62,7 @@ try {
   completed = [];
 }
 
-let soundOn = localStorage.getItem("mmSound") === "on";
+let soundOn = prefs.getItem("mmSound") === "on";
 let toastTimer;
 let audioContext = null;
 let levelCompleting = false;
@@ -57,9 +74,9 @@ const board = $("board");
 // ==========================================
 
 function saveProgress() {
-  localStorage.setItem("mmBest", String(best));
-  localStorage.setItem("mmUnlocked", String(unlocked));
-  localStorage.setItem("mmCompleted", JSON.stringify(completed));
+  prefs.setItem("mmBest", String(best));
+  prefs.setItem("mmUnlocked", String(unlocked));
+  prefs.setItem("mmCompleted", JSON.stringify(completed));
 }
 
 function formatNumber(n) {
@@ -134,7 +151,7 @@ function levelCelebration() {
     const AudioCtx =
       window.AudioContext || window.webkitAudioContext;
 
-    if (AudioCtx) {
+    if (soundOn && AudioCtx) {
       if (!audioContext) audioContext = new AudioCtx();
 
       if (audioContext.state === "suspended") {
@@ -306,7 +323,17 @@ function getSafeSpawnNumber() {
 // LEVEL SELECTION
 // ==========================================
 
+if (completed.includes(unlocked) && unlocked < TOTAL_LEVELS) unlocked++;
+$("levelsBtn").onclick = backToLevels;
+$("playNow").onclick = () => startLevel(unlocked);
+$("homeBtn").onclick = () => {
+  $("levelsScreen").hidden = true;
+  $("homeScreen").hidden = false;
+  window.scrollTo(0,0);
+};
 function renderLevels() {
+  $("playNow").textContent = "▶  Play Level " + unlocked;
+  $("totalDone").textContent = completed.length + " / 50 DONE";
   const grids = document.querySelectorAll("#levelGrid");
 
   grids.forEach(grid => {
@@ -316,7 +343,15 @@ function renderLevels() {
       const button = document.createElement("button");
 
       button.className = "level-card";
+      if (i % 10 === 1) {
+        const heading = document.createElement("div");
+        heading.className = "round";
+        heading.innerHTML = "Round " + roundFor(i) + "<span>Target or higher × " + roundFor(i) + "</span>";
+        grid.appendChild(heading);
+      }
       button.textContent = i;
+      button.setAttribute("aria-label", "Level " + i + (completed.includes(i) ? ", completed" : i > unlocked ? ", locked" : ", playable"));
+      if (i === unlocked) button.classList.add("current");
 
       if (completed.includes(i)) {
         button.classList.add("completed");
@@ -354,6 +389,9 @@ function startLevel(n) {
   if (n > unlocked || n < 1 || n > TOTAL_LEVELS) return;
 
   level = n;
+  hits = 0;
+  $("levelsScreen").hidden = true;
+  window.scrollTo(0,0);
   score = 0;
   selected = null;
   levelCompleting = false;
@@ -510,6 +548,11 @@ function clickTile(index) {
   // CHECK LEVEL TARGET
 
   if (mergedValue >= TARGETS[level - 1]) {
+    hits++;
+    updateProgress();
+  }
+  if (hits >= roundFor(level)) {
+    closeGameMenu();
     levelCompleting = true;
 
     setTimeout(completeLevel, 300);
@@ -561,16 +604,16 @@ function spawnBlock() {
 // ==========================================
 
 function updateProgress() {
-  const target = TARGETS[level - 1];
+  const target = roundFor(level);
 
   if ($("progressText")) {
     $("progressText").textContent =
-      `${formatNumber(score)} / ${formatNumber(target)}`;
+      `${hits} / ${target}`;
   }
 
   if ($("progressBar")) {
     $("progressBar").style.width =
-      Math.min(100, (score / target) * 100) + "%";
+      Math.min(100, (hits / target) * 100) + "%";
   }
 
   if ($("score")) {
@@ -669,11 +712,14 @@ function backToLevels() {
 
   if ($("modal")) $("modal").hidden = true;
   if ($("gameScreen")) $("gameScreen").hidden = true;
-  if ($("homeScreen")) $("homeScreen").hidden = false;
+  $("homeScreen").hidden = true;
+  $("levelsScreen").hidden = false;
+  window.scrollTo(0,0);
 
   selected = null;
 
   renderLevels();
+  $("levelGrid").querySelector(".current")?.scrollIntoView({block:"nearest"});
 }
 
 function restartLevel() {
@@ -704,141 +750,86 @@ const helpMenuBtn = $("helpMenuBtn");
 const progressMenuBtn = $("progressMenuBtn");
 const resetMenuBtn = $("resetMenuBtn");
 
+const panel = $("menuPanel");
+const confirmReset = $("confirmReset");
+const closePanel = $("panelClose");
+
 function closeGameMenu() {
-  if (gameMenu) {
-    gameMenu.classList.add("hidden");
+  gameMenu.classList.add("hidden");
+  menuBtn.setAttribute("aria-expanded","false");
+}
+menuBtn.onclick = () => {
+  if (levelCompleting) return;
+  const opened = !gameMenu.classList.toggle("hidden");
+  menuBtn.setAttribute("aria-expanded",String(opened));
+};
+document.addEventListener("click", e => {
+  if (!menuBtn.contains(e.target) && !gameMenu.contains(e.target)) closeGameMenu();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !gameMenu.classList.contains("hidden")) {
+    closeGameMenu();
+    menuBtn.focus();
   }
-}
-
-if (menuBtn && gameMenu) {
-  menuBtn.addEventListener("click", event => {
-    event.stopPropagation();
-    gameMenu.classList.toggle("hidden");
-  });
-
-  gameMenu.addEventListener("click", event => {
-    event.stopPropagation();
-  });
-
-  document.addEventListener("click", closeGameMenu);
-}
-
-// ==========================================
-// SOUND MENU
-// ==========================================
-
+});
 function updateSoundLabel() {
-  if (soundMenuBtn) {
-    soundMenuBtn.textContent = soundOn
-      ? "🔊 Sound: ON"
-      : "🔇 Sound: OFF";
+  soundMenuBtn.textContent = soundOn ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+  soundMenuBtn.setAttribute("aria-pressed",String(soundOn));
+}
+soundMenuBtn.onclick = () => {
+  soundOn = !soundOn;
+  prefs.setItem("mmSound",soundOn ? "on" : "off");
+  updateSoundLabel();
+  closeGameMenu();
+  if (soundOn) playSound(700);
+  else if (audioContext) {
+    audioContext.close().catch(()=>{});
+    audioContext = null;
   }
+  showToast(soundOn ? "Sound ON" : "Sound OFF");
+};
+
+function openPanel(title,body,reset=false) {
+  closeGameMenu();
+  $("panelTitle").textContent = title;
+  $("panelBody").innerHTML = body;
+  closePanel.textContent = reset ? "Cancel" : "Got it";
+  confirmReset.hidden = !reset;
+  panel.showModal();
+  closePanel.focus();
 }
-
-if (soundMenuBtn) {
-  soundMenuBtn.addEventListener("click", () => {
-    soundOn = !soundOn;
-
-    localStorage.setItem("mmSound", soundOn ? "on" : "off");
-
-    updateSoundLabel();
-    closeGameMenu();
-
-    if (soundOn) playSound(700);
-
-    showToast(soundOn ? "Sound ON" : "Sound OFF");
-  });
-}
-
-// ==========================================
-// HOW TO PLAY
-// ==========================================
-
-if (helpMenuBtn) {
-  helpMenuBtn.addEventListener("click", () => {
-    closeGameMenu();
-
-    alert(
-      "HOW TO PLAY - MIND MASTER\n\n" +
-      "1. Kisi numbered block par click karo.\n" +
-      "2. Usi number wale doosre block par click karo.\n" +
-      "3. Dono blocks merge hokar double number banayenge.\n" +
-      "4. Alag numbers merge nahi honge.\n" +
-      "5. Target tak pahunchkar level complete karo.\n\n" +
-      "Tip: Board par blocks ke liye jagah bachakar rakho!"
-    );
-  });
-}
-
-// ==========================================
-// MY PROGRESS
-// ==========================================
-
-if (progressMenuBtn) {
-  progressMenuBtn.addEventListener("click", () => {
-    closeGameMenu();
-
-    let savedCompleted = [];
-
-    try {
-      savedCompleted = JSON.parse(
-        localStorage.getItem("mmCompleted") || "[]"
-      );
-
-      if (!Array.isArray(savedCompleted)) {
-        savedCompleted = [];
-      }
-    } catch (error) {
-      savedCompleted = [];
-    }
-
-    const savedBest = Number(localStorage.getItem("mmBest") || 0);
-
-    const savedUnlocked = Math.min(
-      TOTAL_LEVELS,
-      Math.max(1, Number(localStorage.getItem("mmUnlocked") || 1))
-    );
-
-    alert(
-      "🏆 MY PROGRESS\n\n" +
-      "Completed levels: " + savedCompleted.length + " / " + TOTAL_LEVELS + "\n" +
-      "Unlocked levels: " + savedUnlocked + " / " + TOTAL_LEVELS + "\n" +
-      "Best score: " + formatNumber(savedBest)
-    );
-  });
-}
-
-// ==========================================
-// RESET PROGRESS
-// ==========================================
-
-if (resetMenuBtn) {
-  resetMenuBtn.addEventListener("click", () => {
-    closeGameMenu();
-
-    const confirmed = confirm(
-      "Reset all game progress?\n\n" +
-      "Your best score, completed levels and unlocked levels will be reset.\n" +
-      "This action cannot be undone."
-    );
-
-    if (!confirmed) return;
-
-    localStorage.removeItem("mmBest");
-    localStorage.removeItem("mmUnlocked");
-    localStorage.removeItem("mmCompleted");
-
-    alert("Game progress reset successfully.");
-
-    location.reload();
-  });
-}
-
-// ==========================================
-// INITIALIZE
-// ==========================================
-
+closePanel.onclick = () => panel.close();
+panel.onclose = () => menuBtn.focus({preventScroll:true});
+helpMenuBtn.onclick = () => openPanel("How to Play", `
+  <div class="example"><b>4</b> + <b>4</b> → <b>8</b></div>
+  <ol><li>Tap any two tiles with the same number. They can be anywhere on the board.</li>
+  <li>They merge into one tile worth twice as much. A new tile appears.</li>
+  <li>Merge to reach the target or higher. Round 1 needs one such merge, Round 2 needs two, up to five in Round 5.</li></ol>
+  ${$("gameScreen").hidden ? "" : "<p>Level " + level + " · Target " + formatNumber(TARGETS[level-1]) + " or higher · " + hits + "/" + roundFor(level) + " done</p>"}`);
+progressMenuBtn.onclick = () => openPanel("My Progress", `
+  <progress max="${TOTAL_LEVELS}" value="${completed.length}"></progress>
+  <p>Completed <strong>${completed.length} / ${TOTAL_LEVELS}</strong></p>
+  <p>Unlocked <strong>${unlocked} / ${TOTAL_LEVELS}</strong></p>
+  <p>Best score <strong>${formatNumber(best)}</strong></p>
+  ${$("gameScreen").hidden ? "" : "<p>Level " + level + " · Target merges <strong>" + hits + " / " + roundFor(level) + "</strong></p>"}
+  <small>${temporary ? "Storage unavailable. Progress lasts for this session only." : "Progress is saved in this browser."}</small>`);
+resetMenuBtn.onclick = () => openPanel("Reset progress?",
+  "<p>This clears your current game, best score and completed levels on this device. Only Level 1 will be unlocked. This cannot be undone.</p>",true);
+confirmReset.onclick = () => {
+  if (!panel.open || confirmReset.hidden) return;
+  panel.close();
+  levelCompleting = false;
+  completed = [];
+  level = unlocked = 1;
+  hits = score = best = 0;
+  selected = null;
+  cells = [];
+  saveProgress();
+  $("modal").hidden = $("gameScreen").hidden = $("levelsScreen").hidden = true;
+  $("homeScreen").hidden = false;
+  renderLevels();
+  window.scrollTo(0,0);
+  showToast(temporary ? "Reset for this session only" : "Progress reset");
+};
 renderLevels();
 updateSoundLabel();
-
-console.log("Mind Master Smart Matching System Loaded!");

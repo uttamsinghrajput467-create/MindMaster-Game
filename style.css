@@ -589,3 +589,34 @@ body {
 .cell {
     touch-action: pan-y;
 }
+
+.actions{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin:22px 0}
+.actions button{font-size:15px;min-height:57px;display:flex;align-items:center;justify-content:center;gap:9px;font-weight:800;border-radius:16px;cursor:pointer}
+#levelsBtn{background:#212846;color:#cccfff;border:1px solid #464f82}
+#levelGrid{grid-template-columns:repeat(5,1fr);gap:9px}
+#levelGrid .level-card{min-height:0;height:auto;aspect-ratio:1.18;display:grid;place-items:center;font-size:17px;font-weight:800;padding:0;color:white;border-radius:14px}
+#levelGrid .locked{color:#8894b5;background:#151d32;opacity:1;cursor:default}
+#levelGrid .current{background:#a5a4ff;color:#121734}
+#levelGrid .completed{color:#81f5cf;background:#16413f}
+.round{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-weight:750;margin:14px 0 3px}
+.round span{font-size:12px;color:#aab4d2;font-weight:500}
+.actions button:hover,#levelGrid button:enabled:hover{filter:brightness(1.15)}
+
+#menuBtn{font-size:26px;width:44px;height:44px;touch-action:manipulation}
+#gameMenu button{min-height:46px;font-size:15px;font-weight:600}
+#gameMenu button:focus-visible{background:#303d62}
+#resetMenuBtn{color:#ffadb9!important}
+#menuPanel{margin:auto;width:min(390px,92vw);max-height:88dvh;overflow:auto;color:#f6f7ff;background:linear-gradient(145deg,#202747,#11182c);border:1px solid #434c73;border-radius:22px;padding:24px;box-shadow:0 22px 80px #0008}
+#menuPanel::backdrop{background:#050819c9;backdrop-filter:blur(5px)}
+#panelTitle{margin:8px 0 16px;font-size:25px}
+#panelBody{font-size:15px;line-height:1.55;color:#d4dcf4}
+#panelBody ol{padding-left:22px}
+#panelBody li{margin-bottom:9px}
+#panelBody strong{float:right;color:white}
+#panelBody progress{width:100%;accent-color:#aaa5ff;height:12px}
+.example,.panelActions{display:flex;gap:10px;align-items:center;justify-content:center}
+.example b{display:grid;place-items:center;border-radius:12px;width:46px;height:46px;background:#39437a;font-size:21px}
+.example b:last-child{background:#76e4cf;color:#142639}
+.panelActions{margin-top:22px}
+.panelActions button{flex:1;min-height:48px;cursor:pointer}
+#confirmReset{background:#ff9baa;color:#3a1020;border:0;border-radius:13px;font-weight:800}

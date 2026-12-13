@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#101426">
   <title>Mind Master – Brain Puzzle Game by Bharatvarse Technologies</title>
-  <meta name="description" content="Play Mind Master, a free number puzzle game developed by Bharatvarse Technologies. Merge matching numbers and challenge yourself across 20 levels.">
+  <meta name="description" content="Play Mind Master, a free number puzzle game developed by Bharatvarse Technologies. Merge matching numbers and challenge yourself across 50 levels.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://uttamsinghrajput467-create.github.io/MindMaster-Game/">
   <meta property="og:title" content="Mind Master – Brain Puzzle Game by Bharatvarse Technologies">
-  <meta property="og:description" content="Play Mind Master, a free number puzzle game developed by Bharatvarse Technologies. Merge matching numbers and challenge yourself across 20 levels.">
+  <meta property="og:description" content="Play Mind Master, a free number puzzle game developed by Bharatvarse Technologies. Merge matching numbers and challenge yourself across 50 levels.">
   <meta property="og:url" content="https://uttamsinghrajput467-create.github.io/MindMaster-Game/">
   <meta property="og:type" content="website">
   <link rel="stylesheet" href="style.css">
@@ -41,7 +41,7 @@
         </div>
       </div>
       <div class="menu-wrapper">
-  <button class="icon-btn" id="menuBtn" aria-label="Open menu">⋮</button>
+  <button class="icon-btn" id="menuBtn" aria-label="Game menu" aria-expanded="false" aria-controls="gameMenu">⋮</button>
 
   <div id="gameMenu" class="game-menu hidden">
     <button id="soundMenuBtn">🔊 Sound: ON</button>
@@ -75,24 +75,24 @@
         </div>
         <div class="stat">
           <span>COMPLETED</span>
-          <strong><b id="completedCount">0</b><small> / 20</small></strong>
+          <strong><b id="completedCount">0</b></strong>
         </div>
       </div>
 
-      <div class="section-heading">
-        <div>
-          <h3>Your journey</h3>
-          <p>20 challenges. One smart mind.</p>
-        </div>
-        <span class="mini-badge">20 LEVELS</span>
+      <div class="actions">
+        <button id="playNow" class="primary-btn">▶ Play</button>
+        <button id="levelsBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg> Levels</button>
       </div>
-
-      <div id="levelGrid" class="level-grid"></div>
-    <div class="creator-credit">
+      <div class="creator-credit">
   A Product of <span>Bharatvarse Technologies</span><br>© 2026 Bharatvarse Technologies. All Rights Reserved.
 </div>
     </section>
 
+    <section id="levelsScreen" hidden>
+      <button id="homeBtn" class="back-btn">← Home</button>
+      <div class="section-heading"><h3>Choose a level</h3><span class="mini-badge" id="totalDone"></span></div>
+      <div id="levelGrid" class="level-grid"></div>
+    </section>
     <section id="gameScreen" hidden>
       <button id="backBtn" class="back-btn">← All levels</button>
 
@@ -109,7 +109,7 @@
 
       <div class="progress-wrap">
         <div class="progress-label">
-          <span>Level progress</span>
+          <span>Merges at target or higher</span>
           <strong id="progressText">0%</strong>
         </div>
         <div class="progress-track">
@@ -142,6 +142,15 @@
     </section>
   </main>
 
+  <dialog id="menuPanel" aria-labelledby="panelTitle">
+    <div class="eyebrow">MIND MASTER</div>
+    <h2 id="panelTitle"></h2>
+    <div id="panelBody"></div>
+    <div class="panelActions">
+      <button id="panelClose" class="primary-btn" autofocus>Close</button>
+      <button id="confirmReset" hidden>Reset progress</button>
+    </div>
+  </dialog>
   <div id="toast" class="toast" role="status"></div>
 
   <div id="modal" class="modal" hidden>
